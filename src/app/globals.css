@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --mc-teal: #0e7c86;
+  --mc-teal-dark: #0a5c64;
+  --mc-teal-light: #d5f0f2;
+  --mc-bg: #f7f4ef;
+  --mc-bg-soft: #eceae6;
+  --mc-coral: #ff7a59;
+  --mc-text: #1f2a37;
+  --mc-text-secondary: #5b6775;
+  --mc-navy: #0b1220;
+  --mc-amber: #f5a623;
+  --mc-mint: #cfefe3;
+
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.42);
+  --glass-specular: rgba(255, 255, 255, 0.8);
+}
+
+.dark {
+  --mc-bg: #0b1220;
+  --mc-bg-soft: #111b2e;
+  --mc-text: #f3f6fa;
+  --mc-text-secondary: #9aa7b8;
+
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-bg-strong: rgba(255, 255, 255, 0.16);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-specular: rgba(255, 255, 255, 0.32);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--mc-text);
+  background-color: var(--mc-bg);
+  font-family: var(--font-body), "Inter", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Spatial background depth canvas */
+.spatial-canvas {
+  background-color: var(--mc-bg);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 15% 10%, rgba(14, 124, 134, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 88% 20%, rgba(255, 122, 89, 0.1), transparent 55%),
+    radial-gradient(ellipse 80% 60% at 50% 95%, rgba(213, 240, 242, 0.45), transparent 65%);
+}
+
+.dark .spatial-canvas {
+  background-color: #0b1220;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 18% 12%, rgba(14, 124, 134, 0.28), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 85% 22%, rgba(255, 122, 89, 0.12), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 50% 95%, rgba(10, 92, 100, 0.24), transparent 65%);
+}
+
+/* VisionOS Spatial Glass Panel */
+.glass-panel {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(32px) saturate(1.5);
+  -webkit-backdrop-filter: blur(32px) saturate(1.5);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 24px 60px -15px rgba(31, 42, 55, 0.11),
+    0 8px 24px -8px rgba(14, 124, 134, 0.08),
+    inset 0 1px 0 0 var(--glass-specular);
+}
+
+.dark .glass-panel {
+  box-shadow:
+    0 24px 60px -15px rgba(0, 0, 0, 0.55),
+    0 0 36px -12px rgba(14, 124, 134, 0.26),
+    inset 0 1px 0 0 var(--glass-specular);
+}
+
+.glass-panel-strong {
+  position: relative;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(40px) saturate(1.65);
+  -webkit-backdrop-filter: blur(40px) saturate(1.65);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 28px 64px -16px rgba(31, 42, 55, 0.14),
+    0 10px 28px -8px rgba(14, 124, 134, 0.12),
+    inset 0 1px 0 0 var(--glass-specular);
+}
+
+.dark .glass-panel-strong {
+  box-shadow:
+    0 28px 64px -16px rgba(0, 0, 0, 0.65),
+    0 0 42px -10px rgba(14, 124, 134, 0.32),
+    inset 0 1px 0 0 var(--glass-specular);
+}
+
+.glass-ornament {
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(36px) saturate(1.7);
+  -webkit-backdrop-filter: blur(36px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 20px 50px -12px rgba(31, 42, 55, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .glass-ornament {
+  background: rgba(17, 27, 46, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 20px 50px -12px rgba(0, 0, 0, 0.65),
+    0 0 32px -8px rgba(14, 124, 134, 0.3),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Specular top-edge highlight */
+.specular-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Accessible focus ring */
+.focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C86] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent;
+}
+
+/* Realistic Double-Beat (Lub-Dub) Heartbeat & Hotspot Pulse Ring */
+@keyframes mc-heartbeat {
+  0% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.045);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.03);
+  }
+  70% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mc-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(56, 189, 248, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+.animate-mc-heartbeat {
+  animation: mc-heartbeat 1.4s infinite ease-in-out;
+}
+
+.animate-mc-pulse-ring {
+  animation: mc-pulse-ring 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

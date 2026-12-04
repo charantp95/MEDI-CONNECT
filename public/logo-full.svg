@@ -1,0 +1,33 @@
+<svg width="260" height="64" viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mcGlassBgFull" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D5F0F2" stop-opacity="0.95"/>
+      <stop offset="52%" stop-color="#0E7C86" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0A5C64"/>
+    </linearGradient>
+    <linearGradient id="mcBorderFull" x1="4" y1="2" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#mcGlassBgFull)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="url(#mcBorderFull)" stroke-width="1.5"/>
+
+  <path
+    d="M32 47.5C32 47.5 16.5 38.2 16.5 26.8C16.5 21.8 20.3 18 24.9 18C28.1 18 30.8 19.8 32 22.3C33.2 19.8 35.9 18 39.1 18C43.7 18 47.5 21.8 47.5 26.8C47.5 32.1 44.3 36.7 40.2 40.3"
+    stroke="#FFFFFF"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path d="M32 27V37M27 32H37" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="35.5" y1="44.2" x2="45.5" y2="39.2" stroke="#D5F0F2" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="34.5" cy="44.8" r="3.2" fill="#FFFFFF"/>
+  <circle cx="46.2" cy="38.8" r="4" fill="#FF7A59" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <!-- Wordmark: MEDI (bold teal) + CONNECT (regular slate) -->
+  <text x="76" y="40" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="24" letter-spacing="0.04em">
+    <tspan font-weight="800" fill="#0E7C86">MEDI</tspan><tspan font-weight="400" fill="#1F2A37">CONNECT</tspan>
+  </text>
+</svg>
