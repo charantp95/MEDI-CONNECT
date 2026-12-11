@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { z } from "zod";
-import { ArrowLeft, Building2, FileUp, Video } from "lucide-react";
+import { ArrowLeft, Building2, FileUp, ShieldCheck, Video } from "lucide-react";
 import { useMediConnect } from "@/lib/store/MediConnectStore";
 import { PatientShell } from "@/components/patient/PatientShell";
+import { PaymentCheckoutModal } from "@/components/patient/PaymentCheckoutModal";
 import { GlassButton, GlassCard, VerifiedBadge } from "@/components/ui";
 
 const bookingSchema = z.object({
@@ -20,7 +21,8 @@ const bookingSchema = z.object({
 export default function BookAppointmentPage() {
   const params = useParams<{ doctorId: string }>();
   const router = useRouter();
-  const { doctors, clinics, patientProfile, addAppointment } = useMediConnect();
+  const { doctors, clinics, patientProfile, addAppointment, recordPayment } =
+    useMediConnect();
 
   const doctor = doctors.find((d) => d.id === params.doctorId) ?? doctors[0];
   const clinic = clinics.find((c) => c.id === doctor.clinicId);
@@ -34,6 +36,7 @@ export default function BookAppointmentPage() {
   const [visitType, setVisitType] = useState<"in_clinic" | "virtual">("in_clinic");
   const [reportName, setReportName] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  const [createdAptId, setCreatedAptId] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +53,7 @@ export default function BookAppointmentPage() {
       return;
     }
 
-    addAppointment({
+    const created = addAppointment({
       patientId: "demo-patient-01",
       doctorId: doctor.id,
       clinicId: doctor.clinicId,
@@ -65,7 +68,7 @@ export default function BookAppointmentPage() {
       fee: doctor.consultationFee,
     });
 
-    router.push("/patient/appointments");
+    setCreatedAptId(created.id);
   };
 
   return (
@@ -127,6 +130,13 @@ export default function BookAppointmentPage() {
                 <Video className="h-4 w-4" />
                 Virtual Consult
               </button>
+            </div>
+
+            <div className="glass-panel flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs text-ink-secondary">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-teal-brand dark:text-[#3CCAD6]" />
+              {visitType === "virtual"
+                ? "Virtual consultations support instant on-spot payment via Doctor's UPI ID, QR Scanner, Card, or NetBanking."
+                : "In-Clinic visits support UPI / QR Scanner payment now or Pay in Clinic at the reception desk."}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
@@ -208,7 +218,9 @@ export default function BookAppointmentPage() {
                 <FileUp className="h-5 w-5 text-teal-brand dark:text-[#3CCAD6]" />
                 <div>
                   <p className="text-xs font-semibold text-ink-primary">
-                    {reportName ? `Attached: ${reportName}` : "Upload Lab Report / Prescription (Optional)"}
+                    {reportName
+                      ? `Attached: ${reportName}`
+                      : "Upload Lab Report / Prescription (Optional)"}
                   </p>
                   <p className="text-[11px] text-ink-secondary">
                     PDF, JPG, or PNG up to 10 MB
@@ -234,18 +246,39 @@ export default function BookAppointmentPage() {
 
             <div className="flex items-center justify-between pt-2">
               <div className="text-xs text-ink-secondary">
-                Total Payable at Clinic / Virtual:{" "}
+                Consultation Fee:{" "}
                 <strong className="text-base text-ink-primary">
                   ₹{doctor.consultationFee}
                 </strong>
               </div>
               <GlassButton type="submit" variant="coral" size="lg" withHandle="check">
-                Confirm Booking Request
+                Proceed to Payment
               </GlassButton>
             </div>
           </form>
         </GlassCard>
       </div>
+
+      {createdAptId && (
+        <PaymentCheckoutModal
+          open={Boolean(createdAptId)}
+          onClose={() => {
+            setCreatedAptId(null);
+            router.push("/patient/appointments");
+          }}
+          appointmentId={createdAptId}
+          doctorName={doctor.fullName}
+          specialty={doctor.specialty}
+          clinicName={clinic?.name || "Hassan Clinic"}
+          doctorUpiId={doctor.upiId}
+          doctorQrUrl={doctor.upiQrUrl}
+          visitType={visitType}
+          amountInr={doctor.consultationFee}
+          onSuccess={(method, status, txnId) => {
+            recordPayment(createdAptId, method, status, txnId);
+          }}
+        />
+      )}
     </PatientShell>
   );
 }

@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Building2, Calendar, Star, Video } from "lucide-react";
+import { Building2, Calendar, CheckCircle2, CreditCard, Star, Video } from "lucide-react";
 import { useMediConnect } from "@/lib/store/MediConnectStore";
 import { PatientShell } from "@/components/patient/PatientShell";
 import { StatusTimeline } from "@/components/patient/StatusTimeline";
+import { PaymentCheckoutModal } from "@/components/patient/PaymentCheckoutModal";
 import { GlassButton, GlassCard } from "@/components/ui";
 
 export default function PatientAppointmentsPage() {
@@ -14,6 +15,7 @@ export default function PatientAppointmentsPage() {
     doctors,
     clinics,
     updateAppointmentStatus,
+    recordPayment,
     addReview,
     patientProfile,
   } = useMediConnect();
@@ -21,6 +23,7 @@ export default function PatientAppointmentsPage() {
   const [ratingTargetId, setRatingTargetId] = useState<string | null>(null);
   const [stars, setStars] = useState(5);
   const [comment, setComment] = useState("");
+  const [payingAptId, setPayingAptId] = useState<string | null>(null);
 
   const handleSubmitReview = (appointmentId: string, doctorId: string) => {
     if (!comment.trim()) return;
@@ -38,13 +41,21 @@ export default function PatientAppointmentsPage() {
     setStars(5);
   };
 
+  const payingApt = appointments.find((a) => a.id === payingAptId);
+  const payingDoc = payingApt
+    ? doctors.find((d) => d.id === payingApt.doctorId)
+    : undefined;
+  const payingClinic = payingApt
+    ? clinics.find((c) => c.id === payingApt.clinicId)
+    : undefined;
+
   return (
     <PatientShell>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-teal-brand dark:text-[#3CCAD6]">
-              Live Status Tracker
+              Live Status &amp; Payments
             </p>
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-ink-primary">
               My Appointments
@@ -63,6 +74,12 @@ export default function PatientAppointmentsPage() {
             const clinic = clinics.find((c) => c.id === apt.clinicId);
             const canCancel = apt.status === "pending" || apt.status === "scheduled";
             const canRate = apt.status === "completed" && !apt.rated;
+            const isPaid = apt.paymentStatus === "paid";
+            const isClinicPay = apt.paymentStatus === "pay_at_clinic";
+            const canPay =
+              apt.status !== "rejected" &&
+              apt.status !== "cancelled" &&
+              !isPaid;
 
             return (
               <GlassCard key={apt.id} variant="strong" className="p-5 sm:p-6 space-y-4">
@@ -83,15 +100,41 @@ export default function PatientAppointmentsPage() {
                         )}
                         {apt.visitType === "virtual" ? "Virtual" : "In-Clinic"}
                       </span>
+
+                      {isPaid ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-mint-verified px-2.5 py-0.5 text-[11px] font-bold text-[#0A5C64]">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Paid · {apt.paymentMethod?.toUpperCase() || "UPI"}
+                        </span>
+                      ) : isClinicPay ? (
+                        <span className="rounded-full bg-amber-rating/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309] dark:text-amber-rating">
+                          Pay in Clinic
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-coral-brand/15 px-2.5 py-0.5 text-[11px] font-semibold text-coral-brand">
+                          Payment Pending
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs text-ink-secondary">
                       {clinic?.name} · Preferred Date:{" "}
                       <strong className="text-ink-primary">{apt.preferredDate}</strong> · Fee: ₹
                       {apt.fee}
+                      {apt.transactionId ? ` · TXN: ${apt.transactionId}` : ""}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {canPay && (
+                      <GlassButton
+                        variant="coral"
+                        size="sm"
+                        onClick={() => setPayingAptId(apt.id)}
+                      >
+                        <CreditCard className="h-3.5 w-3.5" />
+                        {isClinicPay ? "Pay via UPI / QR" : "Pay Now"}
+                      </GlassButton>
+                    )}
                     {canCancel && (
                       <GlassButton
                         variant="glass"
@@ -193,6 +236,24 @@ export default function PatientAppointmentsPage() {
           )}
         </div>
       </div>
+
+      {payingApt && payingDoc && (
+        <PaymentCheckoutModal
+          open={Boolean(payingApt)}
+          onClose={() => setPayingAptId(null)}
+          appointmentId={payingApt.id}
+          doctorName={payingDoc.fullName}
+          specialty={payingDoc.specialty}
+          clinicName={payingClinic?.name || "Hassan Clinic"}
+          doctorUpiId={payingDoc.upiId}
+          doctorQrUrl={payingDoc.upiQrUrl}
+          visitType={payingApt.visitType}
+          amountInr={payingApt.fee}
+          onSuccess={(method, status, txnId) => {
+            recordPayment(payingApt.id, method, status, txnId);
+          }}
+        />
+      )}
     </PatientShell>
   );
 }

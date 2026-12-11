@@ -191,6 +191,21 @@ export default function DoctorDashboardPage() {
                     {apt.visitType === "virtual" && <Video className="h-3 w-3" />}
                     {apt.visitType === "virtual" ? "Virtual" : "In-Clinic"}
                   </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      apt.paymentStatus === "paid"
+                        ? "bg-mint-verified text-[#0A5C64]"
+                        : apt.paymentStatus === "pay_at_clinic"
+                          ? "bg-amber-rating/15 text-[#B45309] dark:text-amber-rating"
+                          : "bg-coral-brand/15 text-coral-brand"
+                    }`}
+                  >
+                    {apt.paymentStatus === "paid"
+                      ? `Paid ₹${apt.fee}`
+                      : apt.paymentStatus === "pay_at_clinic"
+                        ? "Pay in Clinic"
+                        : "Unpaid"}
+                  </span>
                 </div>
                 <p className="text-xs text-ink-secondary">
                   Preferred Date: <strong className="text-ink-primary">{apt.preferredDate}</strong>

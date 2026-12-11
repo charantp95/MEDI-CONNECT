@@ -53,6 +53,8 @@ create table if not exists public.doctors (
   experience_years int not null default 0,
   surgeries_count int not null default 0,
   consultation_fee numeric(10,2) not null default 500,
+  upi_id text,
+  upi_qr_url text,
   languages text[] not null default array['English', 'Kannada'],
   working_days text[] not null default array['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   working_hours text not null default '09:30 AM - 05:30 PM',
@@ -169,6 +171,21 @@ create table if not exists public.admin_audit_logs (
   created_at timestamptz not null default now()
 );
 
+-- 14. Payments
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  appointment_id uuid not null references public.appointments(id) on delete cascade,
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  doctor_id uuid not null references public.doctors(id) on delete cascade,
+  amount numeric(10,2) not null,
+  currency text not null default 'INR',
+  method text not null check (method in ('upi', 'card', 'netbanking', 'pay_at_clinic')),
+  status text not null check (status in ('unpaid', 'paid', 'pay_at_clinic', 'refunded')) default 'unpaid',
+  transaction_id text,
+  gateway text not null default 'mediconnect_sandbox',
+  created_at timestamptz not null default now()
+);
+
 -- Helper function to check role
 create or replace function public.current_user_role()
 returns text language sql stable security definer as $$
@@ -189,6 +206,7 @@ alter table public.reviews enable row level security;
 alter table public.complaints enable row level security;
 alter table public.notifications enable row level security;
 alter table public.admin_audit_logs enable row level security;
+alter table public.payments enable row level security;
 
 -- RLS Policies
 create policy "users_self_or_admin" on public.users
@@ -257,3 +275,15 @@ create policy "notifications_own" on public.notifications
 
 create policy "audit_logs_admin_only" on public.admin_audit_logs
   for all using (public.current_user_role() = 'admin');
+
+create policy "payments_participant_or_admin" on public.payments
+  for select using (
+    public.current_user_role() = 'admin'
+    or patient_id in (select id from public.patients where user_id = auth.uid())
+    or doctor_id in (select id from public.doctors where user_id = auth.uid())
+  );
+
+create policy "payments_patient_insert" on public.payments
+  for insert with check (
+    patient_id in (select id from public.patients where user_id = auth.uid())
+  );

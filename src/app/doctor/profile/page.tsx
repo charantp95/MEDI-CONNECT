@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, QrCode, Upload } from "lucide-react";
 import { useMediConnect } from "@/lib/store/MediConnectStore";
 import { DoctorShell } from "@/components/doctor/DoctorShell";
 import { GlassButton, GlassCard, OnlineBadge } from "@/components/ui";
@@ -14,7 +14,19 @@ export default function DoctorProfileEditPage() {
   const [hours, setHours] = useState(doc.workingHours);
   const [isOnline, setIsOnline] = useState(doc.isOnline);
   const [bio, setBio] = useState(doc.bio);
+  const [upiId, setUpiId] = useState(doc.upiId || "");
+  const [upiQrUrl, setUpiQrUrl] = useState<string | undefined>(doc.upiQrUrl);
   const [saved, setSaved] = useState(false);
+
+  const handleQrUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setUpiQrUrl(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,6 +35,8 @@ export default function DoctorProfileEditPage() {
       workingHours: hours,
       isOnline,
       bio,
+      upiId: upiId.trim() || undefined,
+      upiQrUrl,
     });
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
@@ -34,7 +48,7 @@ export default function DoctorProfileEditPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-teal-brand dark:text-[#3CCAD6]">
-              Availability &amp; Details
+              Availability, UPI &amp; Details
             </p>
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-ink-primary">
               Edit Doctor Profile
@@ -84,6 +98,50 @@ export default function DoctorProfileEditPage() {
                   className="glass-panel w-full rounded-2xl px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none"
                 />
               </label>
+            </div>
+
+            {/* Direct UPI & QR Scanner Settings */}
+            <div className="glass-panel rounded-2xl p-4 space-y-3">
+              <p className="flex items-center gap-2 text-xs font-bold text-ink-primary">
+                <QrCode className="h-4 w-4 text-teal-brand dark:text-[#3CCAD6]" />
+                Direct Patient Payment (UPI ID &amp; QR Scanner)
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2 items-center">
+                <input
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                  placeholder="Doctor UPI ID (e.g. dr.ananya@okicici)"
+                  className="glass-panel w-full rounded-2xl px-3.5 py-2.5 text-xs text-ink-primary focus:outline-none"
+                />
+                <label className="glass-panel flex cursor-pointer items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs">
+                  <span className="flex items-center gap-2 font-semibold text-ink-primary">
+                    <Upload className="h-4 w-4 text-teal-brand dark:text-[#3CCAD6]" />
+                    {upiQrUrl ? "QR Scanner Uploaded" : "Upload UPI QR Image"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleQrUpload}
+                    className="hidden"
+                  />
+                  <span className="font-bold text-teal-brand dark:text-[#3CCAD6]">
+                    Browse
+                  </span>
+                </label>
+              </div>
+              {upiQrUrl && (
+                <div className="flex items-center gap-3 pt-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={upiQrUrl}
+                    alt="Doctor UPI QR Preview"
+                    className="h-16 w-16 rounded-xl bg-white p-1 object-contain"
+                  />
+                  <span className="text-[11px] text-ink-secondary">
+                    Patients will see this QR scanner during virtual &amp; clinic payment.
+                  </span>
+                </div>
+              )}
             </div>
 
             <label className="block space-y-1">

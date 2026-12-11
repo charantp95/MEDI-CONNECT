@@ -50,6 +50,8 @@ export interface DoctorSeed {
   fullName: string;
   initials: string;
   photoUrl?: string;
+  upiId?: string;
+  upiQrUrl?: string;
   specialty: string;
   gender: "Male" | "Female";
   registrationNo: string;
@@ -68,6 +70,9 @@ export interface DoctorSeed {
   achievements: AchievementSeed[];
 }
 
+export type PaymentStatus = "unpaid" | "paid" | "pay_at_clinic" | "refunded";
+export type PaymentMethod = "upi" | "card" | "netbanking" | "pay_at_clinic";
+
 export interface AppointmentSeed {
   id: string;
   patientId: string;
@@ -84,6 +89,10 @@ export interface AppointmentSeed {
   visitType: "in_clinic" | "virtual";
   fee: number;
   status: AppointmentStatus;
+  paymentStatus?: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  transactionId?: string;
+  paidAt?: string;
   rejectionReason?: string;
   rated?: boolean;
   createdAt: string;
@@ -225,6 +234,7 @@ export const SEED_DOCTORS: DoctorSeed[] = [
     experienceYears: 14,
     surgeriesCount: 620,
     consultationFee: 650,
+    upiId: "dr.ananya@okicici",
     languages: ["English", "Kannada", "Hindi"],
     workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     workingHours: "09:30 AM - 05:30 PM",
@@ -255,6 +265,7 @@ export const SEED_DOCTORS: DoctorSeed[] = [
     experienceYears: 12,
     surgeriesCount: 310,
     consultationFee: 700,
+    upiId: "dr.vikram@oksbi",
     languages: ["English", "Kannada"],
     workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
     workingHours: "10:00 AM - 06:00 PM",
@@ -590,6 +601,10 @@ export const SEED_APPOINTMENTS: AppointmentSeed[] = [
     visitType: "in_clinic",
     fee: 650,
     status: "scheduled",
+    paymentStatus: "paid",
+    paymentMethod: "upi",
+    transactionId: "TXN_MC_904218",
+    paidAt: "2026-12-04T10:18:00Z",
     createdAt: "2026-12-04T10:15:00Z",
   },
   {
@@ -605,6 +620,7 @@ export const SEED_APPOINTMENTS: AppointmentSeed[] = [
     visitType: "virtual",
     fee: 700,
     status: "pending",
+    paymentStatus: "unpaid",
     createdAt: "2026-12-04T18:00:00Z",
   },
   {
@@ -621,6 +637,10 @@ export const SEED_APPOINTMENTS: AppointmentSeed[] = [
     visitType: "in_clinic",
     fee: 350,
     status: "completed",
+    paymentStatus: "paid",
+    paymentMethod: "card",
+    transactionId: "TXN_MC_781104",
+    paidAt: "2026-11-18T08:35:00Z",
     rated: false,
     createdAt: "2026-11-18T08:30:00Z",
   },

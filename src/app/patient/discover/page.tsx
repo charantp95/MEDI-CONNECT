@@ -28,9 +28,7 @@ const SPECIALTIES = [
 export default function DiscoverDoctorsPage() {
   const { doctors, clinics, medicalStores } = useMediConnect();
   const [userLocation, setUserLocation] = useState(HASSAN_CENTER);
-  const [selectedClinicId, setSelectedClinicId] = useState<string | null>(
-    clinics[0]?.id ?? null
-  );
+  const [selectedClinicId, setSelectedClinicId] = useState<string | null>(null);
 
   const [query, setQuery] = useState("");
   const [specialty, setSpecialty] = useState("All");

@@ -66,6 +66,8 @@ export default function AdminAuditPage() {
                     </p>
                     <p className="text-ink-secondary">
                       {apt.preferredDate} · {apt.visitType} · ₹{apt.fee} ·{" "}
+                      {apt.paymentStatus || "unpaid"}
+                      {apt.transactionId ? ` (${apt.transactionId})` : ""} ·{" "}
                       {apt.symptoms}
                     </p>
                   </div>

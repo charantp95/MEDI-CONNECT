@@ -19,6 +19,8 @@ import {
   type ClinicSeed,
   type DoctorSeed,
   type MedicalStoreSeed,
+  type PaymentMethod,
+  type PaymentStatus,
   type ReviewSeed,
 } from "@/data/seed-data";
 
@@ -90,6 +92,12 @@ interface MediConnectContextValue {
     scheduledAt?: string,
     rejectionReason?: string
   ) => void;
+  recordPayment: (
+    appointmentId: string,
+    method: PaymentMethod,
+    paymentStatus: PaymentStatus,
+    transactionId?: string
+  ) => void;
   addReview: (review: Omit<ReviewSeed, "id" | "createdAt">, appointmentId: string) => void;
   updatePatientProfile: (profile: Partial<PatientProfile>) => void;
   submitDoctorApplication: (
@@ -105,12 +113,14 @@ interface MediConnectContextValue {
   ) => void;
   removeReview: (reviewId: string) => void;
   addClinic: (clinic: Omit<ClinicSeed, "id" | "rating">) => ClinicSeed;
+  updateClinicLocation: (clinicId: string, lat: number, lng: number, address?: string) => void;
   removeClinic: (clinicId: string) => void;
   addMedicalStore: (store: Omit<MedicalStoreSeed, "id">) => void;
   removeMedicalStore: (storeId: string) => void;
   addApprovedDoctor: (
     doctor: Omit<DoctorSeed, "id" | "userId" | "verificationStatus" | "avgRating" | "reviewCount">
   ) => DoctorSeed;
+  removeDoctor: (doctorId: string) => void;
   broadcastAnnouncement: (title: string, body: string) => void;
   markAllNotificationsRead: () => void;
   pushNotification: (title: string, body: string, userId?: string) => void;
@@ -319,6 +329,7 @@ export function MediConnectProvider({ children }: { children: React.ReactNode })
       ...apt,
       id: `apt-${Date.now()}`,
       status: "pending",
+      paymentStatus: apt.paymentStatus ?? "unpaid",
       createdAt: new Date().toISOString(),
     };
     persistApts([created, ...appointments]);
@@ -327,6 +338,33 @@ export function MediConnectProvider({ children }: { children: React.ReactNode })
       `Your request for ${apt.preferredDate} is awaiting doctor confirmation.`
     );
     return created;
+  };
+
+  const recordPayment: MediConnectContextValue["recordPayment"] = (
+    appointmentId,
+    method,
+    paymentStatus,
+    transactionId
+  ) => {
+    const paidAt = paymentStatus === "paid" ? new Date().toISOString() : undefined;
+    const next = appointments.map((a) =>
+      a.id === appointmentId
+        ? {
+            ...a,
+            paymentStatus,
+            paymentMethod: method,
+            transactionId: transactionId ?? a.transactionId,
+            paidAt: paidAt ?? a.paidAt,
+          }
+        : a
+    );
+    persistApts(next);
+    pushNotification(
+      paymentStatus === "paid" ? "Payment Successful" : "Pay at Clinic Selected",
+      paymentStatus === "paid"
+        ? `Receipt ${transactionId || ""} confirmed via ${method.toUpperCase()}.`
+        : "You can pay the consultation fee at the clinic reception."
+    );
   };
 
   const updateAppointmentStatus: MediConnectContextValue["updateAppointmentStatus"] = (
@@ -415,9 +453,13 @@ export function MediConnectProvider({ children }: { children: React.ReactNode })
     doctorId,
     partial
   ) => {
-    setDoctors((prev) =>
-      prev.map((d) => (d.id === doctorId ? { ...d, ...partial } : d))
-    );
+    setDoctors((prev) => {
+      const next = prev.map((d) => (d.id === doctorId ? { ...d, ...partial } : d));
+      try {
+        window.localStorage.setItem("mc_doctors", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
   };
 
   const logAudit = (action: string, target: string, details: string) => {
@@ -511,6 +553,26 @@ export function MediConnectProvider({ children }: { children: React.ReactNode })
     return created;
   };
 
+  const updateClinicLocation = (
+    clinicId: string,
+    lat: number,
+    lng: number,
+    address?: string
+  ) => {
+    setClinics((prev) => {
+      const next = prev.map((c) =>
+        c.id === clinicId
+          ? { ...c, lat, lng, address: address?.trim() || c.address }
+          : c
+      );
+      try {
+        window.localStorage.setItem("mc_clinics", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    logAudit("UPDATED_CLINIC_LOCATION", clinicId, `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+  };
+
   const removeClinic = (clinicId: string) => {
     const c = clinics.find((item) => item.id === clinicId);
     setClinics((prev) => {
@@ -570,6 +632,19 @@ export function MediConnectProvider({ children }: { children: React.ReactNode })
     return created;
   };
 
+  const removeDoctor = (doctorId: string) => {
+    const doc = doctors.find((d) => d.id === doctorId);
+    setDoctors((prev) => {
+      const next = prev.filter((d) => d.id !== doctorId);
+      try {
+        window.localStorage.setItem("mc_doctors", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    logAudit("REMOVED_DOCTOR", doc?.fullName || doctorId, "Doctor removed by admin");
+    pushNotification("Doctor Removed", `${doc?.fullName || "Doctor"} removed from directory.`);
+  };
+
   const broadcastAnnouncement = (title: string, body: string) => {
     pushNotification(`Announcement: ${title}`, body);
     logAudit("BROADCAST_ANNOUNCEMENT", "All Users", title);
@@ -594,6 +669,7 @@ export function MediConnectProvider({ children }: { children: React.ReactNode })
         auditLogs,
         addAppointment,
         updateAppointmentStatus,
+        recordPayment,
         addReview,
         updatePatientProfile,
         submitDoctorApplication,
@@ -602,10 +678,12 @@ export function MediConnectProvider({ children }: { children: React.ReactNode })
         moderateUser,
         removeReview,
         addClinic,
+        updateClinicLocation,
         removeClinic,
         addMedicalStore,
         removeMedicalStore,
         addApprovedDoctor,
+        removeDoctor,
         broadcastAnnouncement,
         markAllNotificationsRead,
         pushNotification,
