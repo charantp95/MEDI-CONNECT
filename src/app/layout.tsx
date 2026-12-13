@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { MediConnectProvider } from "@/lib/store/MediConnectStore";
+import { RegisterSW } from "@/components/pwa/RegisterSW";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "MediConnect — Doctor Discovery & Hospital Management",
   description:
     "Find verified doctors and nearby clinics, book appointments in minutes, and manage healthcare seamlessly.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "MediConnect",
+  },
   icons: {
     icon: "/logo-mark.svg",
+    apple: "/logo-mark.svg",
   },
 };
 
@@ -28,6 +36,7 @@ export default function RootLayout({
         />
       </head>
       <body className="spatial-canvas min-h-screen antialiased">
+        <RegisterSW />
         <ThemeProvider>
           <MediConnectProvider>{children}</MediConnectProvider>
         </ThemeProvider>
